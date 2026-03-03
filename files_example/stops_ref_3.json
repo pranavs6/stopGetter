@@ -1,0 +1,23 @@
+{
+    "metadata": {
+        "version": 558
+    },
+    "data": {
+        "BUS": {
+            "AAHmXAtu": {
+                "dataVersion": 1,
+                "lat": 13.204377724891563,
+                "lon": 79.89027909894207,
+                "name": "Poondi Road Junction Or Neyveli",
+                "sid": 2453
+            },
+            "ABBXwUbo": {
+                "dataVersion": 1,
+                "lat": 13.161114824245757,
+                "lon": 80.15518560038458,
+                "name": "Pothur",
+                "sid": 885
+            }
+        }
+    }
+}
