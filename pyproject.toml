@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stopgetter"
+version = "0.2.0"
+description = "Derive bus route shapes from GPS traces and resolve stop locations from messy multi-source stop lists."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26",
+    "pandas>=2.1",
+    "scipy>=1.11",
+    "scikit-learn>=1.4",
+    "rapidfuzz>=3.5",
+    "requests>=2.31",
+    "pyyaml>=6.0",
+    "flask>=3.0",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8.0", "gtfs-realtime-bindings>=1.0"]
+archive = ["gtfs-realtime-bindings>=1.0"]
+
+[project.scripts]
+stopgetter = "stopgetter.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["stopgetter*"]
+
+[tool.setuptools.package-data]
+"stopgetter.web" = ["templates/*.html", "static/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

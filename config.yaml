@@ -1,0 +1,130 @@
+generated_dir: generated
+workers: 10
+
+osrm:
+  profile: driving
+  timeout_s: 30
+  retries: 3
+  backoff_s: 0.5
+  max_table_size: 100
+  approach: curb
+
+names:
+  fuzzy_cutoff: 0.75
+  geo_fuzzy_cutoff: 0.65
+  geo_radius_m: 1000
+  stopwords: []
+  abbreviations:
+    rd: road
+    st: street
+    stn: station
+    ave: avenue
+    av: avenue
+    ln: lane
+    sq: square
+    pk: park
+    pl: place
+    gdns: gardens
+    cres: crescent
+    grn: green
+    hosp: hospital
+    ch: church
+    hse: house
+    cnr: corner
+    bdwy: broadway
+    tn: town
+    ctr: centre
+    center: centre
+    nth: north
+    sth: south
+    mkt: market
+    hl: hill
+    jct: junction
+
+resolve:
+  max_candidates: 25
+  centroid_window: 3
+  max_centroid_distance_m: 5000
+  dedupe_m: 3
+  use_gps_filter: true
+  gps_max_offset_m: 60
+  kerb_side: left
+  kerb_tolerance_m: 2
+  order_tolerance_m: 50
+  detour_factor: 3.0
+  detour_min_m: 800
+  placeholder_min_repeats: 3
+  unreachable_penalty_factor: 10.0
+
+search:
+  method: shape
+  window: 4
+  skip_penalty_m: 400
+  lateral_weight: 1.0
+  consistency_weight: 0.5
+  road_weight: 0.05
+  dwell_weight: 1.5
+  dwell_cap_m: 60
+  dwell_lateral_m: 40
+  hint_weight: 0.1
+  hint_cap_m: 250
+  min_spacing_m: 15
+  spacing_penalty_m: 100
+  backward_tolerance_m: 20
+  max_lateral_m: 60
+
+interpolate:
+  hint_max_offset_m: 250
+  use_dwells: true
+  dwell_snap_m: 200
+  dwell_lateral_m: 40
+  dwell_explained_m: 60
+
+gps:
+  enabled: true
+  max_speed_kmh: 100
+  min_step_m: 10
+  dwell_eps_m: 25
+  dwell_min_samples: 2
+  dwell_min_duration_s: 10
+  dwell_max_gap_s: 120
+  consensus_eps_m: 30
+  consensus_min_trip_share: 0.4
+  match_max_points: 100
+  match_radius_m: 30
+  shape_sample_m: 25
+  shape_agreement_m: 30
+  spur_step_m: 10
+  spur_radius_m: 20
+  spur_min_m: 60
+  spur_max_m: 1500
+  spur_support_share: 0.5
+  loop_radius_m: 30
+  loop_min_gap_m: 300
+  reversal_angle_deg: 150
+  direction_match_radius_m: 300
+  agreement: support
+  support_share: 0.4
+  stitch: true
+  stitch_min_overlap_m: 300
+  stitch_min_gain_m: 200
+  stitch_end_m: 60
+
+evaluate:
+  along_route_tolerance_m: 50
+  lateral_cap_m: 150
+  shape_tolerance_m: 30
+  shape_match_threshold: 0.9
+  sample_step_m: 10
+
+stations:
+  cluster_m: 250
+
+report:
+  chrome_path: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+  chrome_timeout_s: 120
+  appendix: false
+
+cities:
+  london: {ingest: ingest/london, group: london, gps: real, osrm: "http://localhost:5050", overrides: {gps: {consensus_min_trip_share: 0.1, dwell_eps_m: 45}}, dev_routes: ["8", "19", "139", "183", "427", "300"], note: "Stops and route lines are real TfL data and the stop lists are deliberately degraded. GPS is real vehicle positions from the Bus Open Data Service, 16 December 2026, 07:00 to 17:15."}
+  london_synthetic: {ingest: ingest/london_synthetic, group: london, gps: synthetic, osrm: "http://localhost:5050", dev_routes: ["8", "19", "139", "183", "427", "300"], note: "Stops and route lines are real TfL data and the stop lists are deliberately degraded. GPS traces are synthetic."}
