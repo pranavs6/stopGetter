@@ -1,0 +1,195 @@
+{
+ "description": "Before and after results on the London evaluation (36 route directions, 1,499 stops). Development lines: 8, 19, 139, 183, 300, 427; the rest are held out.",
+ "rows": [
+  {
+   "group": "synthetic_steps",
+   "label": "Starting point: car profile, road-distance search",
+   "gps": "synthetic",
+   "stop_accuracy": 0.8446,
+   "dev_stop_accuracy": 0.8376,
+   "test_stop_accuracy": 0.8478,
+   "shape_matched_share": 0.7778,
+   "note": ""
+  },
+  {
+   "group": "synthetic_steps",
+   "label": "Bus profile",
+   "gps": "synthetic",
+   "stop_accuracy": 0.8546,
+   "dev_stop_accuracy": 0.8608,
+   "test_stop_accuracy": 0.8517,
+   "shape_matched_share": 0.9722,
+   "note": ""
+  },
+  {
+   "group": "synthetic_steps",
+   "label": "+ dwells from 2 points over 10 s",
+   "gps": "synthetic",
+   "stop_accuracy": 0.8672,
+   "dev_stop_accuracy": 0.8776,
+   "test_stop_accuracy": 0.8624,
+   "shape_matched_share": 0.9722,
+   "note": ""
+  },
+  {
+   "group": "synthetic_steps",
+   "label": "+ kerb-side approaches and ordered dwell gap filling",
+   "gps": "synthetic",
+   "stop_accuracy": 0.8926,
+   "dev_stop_accuracy": 0.9051,
+   "test_stop_accuracy": 0.8868,
+   "shape_matched_share": 0.9722,
+   "note": ""
+  },
+  {
+   "group": "synthetic_steps",
+   "label": "+ search along the GPS shape",
+   "gps": "synthetic",
+   "stop_accuracy": 0.9099,
+   "dev_stop_accuracy": 0.9241,
+   "test_stop_accuracy": 0.9034,
+   "shape_matched_share": 0.9722,
+   "note": ""
+  },
+  {
+   "group": "synthetic_steps",
+   "label": "+ stitching partial trips",
+   "gps": "synthetic",
+   "stop_accuracy": 0.9093,
+   "dev_stop_accuracy": 0.9241,
+   "test_stop_accuracy": 0.9024,
+   "shape_matched_share": 0.9722,
+   "note": "one held-out stop on 148/0 moved to a same-name stop on the extension"
+  },
+  {
+   "group": "synthetic_steps",
+   "label": "+ support-based trip agreement (final)",
+   "gps": "synthetic",
+   "stop_accuracy": 0.9113,
+   "dev_stop_accuracy": 0.9304,
+   "test_stop_accuracy": 0.9024,
+   "shape_matched_share": 0.9722,
+   "note": ""
+  },
+  {
+   "group": "car_vs_bus",
+   "label": "Final method, car profile",
+   "gps": "synthetic",
+   "stop_accuracy": 0.8933,
+   "dev_stop_accuracy": 0.8966,
+   "test_stop_accuracy": 0.8917,
+   "shape_matched_share": 0.7778,
+   "note": ""
+  },
+  {
+   "group": "car_vs_bus",
+   "label": "Final method, bus profile",
+   "gps": "synthetic",
+   "stop_accuracy": 0.9113,
+   "dev_stop_accuracy": 0.9304,
+   "test_stop_accuracy": 0.9024,
+   "shape_matched_share": 0.9722,
+   "note": ""
+  },
+  {
+   "group": "search",
+   "label": "Road-distance Viterbi search (bus profile, new gap filling)",
+   "gps": "synthetic",
+   "stop_accuracy": 0.8926,
+   "dev_stop_accuracy": 0.9051,
+   "test_stop_accuracy": 0.8868,
+   "shape_matched_share": 0.9722,
+   "note": ""
+  },
+  {
+   "group": "search",
+   "label": "Search along the GPS shape",
+   "gps": "synthetic",
+   "stop_accuracy": 0.9099,
+   "dev_stop_accuracy": 0.9241,
+   "test_stop_accuracy": 0.9034,
+   "shape_matched_share": 0.9722,
+   "note": ""
+  },
+  {
+   "group": "no_gps",
+   "label": "Final method without GPS",
+   "gps": "none",
+   "stop_accuracy": 0.8606,
+   "dev_stop_accuracy": 0.8776,
+   "test_stop_accuracy": 0.8527,
+   "shape_matched_share": 0.1944,
+   "note": ""
+  },
+  {
+   "group": "real_steps",
+   "label": "Live SIRI-VM, 50 minutes, single best trip",
+   "gps": "real_live",
+   "stop_accuracy": 0.5971,
+   "dev_stop_accuracy": 0.6603,
+   "test_stop_accuracy": 0.5678,
+   "shape_matched_share": 0.0556,
+   "note": "236 trips, mostly fragments"
+  },
+  {
+   "group": "real_steps",
+   "label": "Live SIRI-VM, 50 minutes, with stitching",
+   "gps": "real_live",
+   "stop_accuracy": 0.8045,
+   "dev_stop_accuracy": 0.7954,
+   "test_stop_accuracy": 0.8088,
+   "shape_matched_share": 0.8056,
+   "note": ""
+  },
+  {
+   "group": "real_steps",
+   "label": "Archive, 16 Dec 2026 07:00-17:15, default settings",
+   "gps": "real_archive",
+   "stop_accuracy": 0.8379,
+   "dev_stop_accuracy": 0.8291,
+   "test_stop_accuracy": 0.842,
+   "shape_matched_share": 0.9444,
+   "note": "1,322 trips"
+  },
+  {
+   "group": "real_steps",
+   "label": "+ dwell settings for 30-40 s sampling (dev-tuned)",
+   "gps": "real_archive",
+   "stop_accuracy": 0.8819,
+   "dev_stop_accuracy": 0.865,
+   "test_stop_accuracy": 0.8898,
+   "shape_matched_share": 0.9444,
+   "note": ""
+  },
+  {
+   "group": "real_steps",
+   "label": "+ support-based trip agreement (final)",
+   "gps": "real_archive",
+   "stop_accuracy": 0.8833,
+   "dev_stop_accuracy": 0.8692,
+   "test_stop_accuracy": 0.8898,
+   "shape_matched_share": 0.9444,
+   "note": ""
+  },
+  {
+   "group": "real_vs_synthetic",
+   "label": "Real GPS (BODS archive)",
+   "gps": "real_archive",
+   "stop_accuracy": 0.8833,
+   "dev_stop_accuracy": 0.8692,
+   "test_stop_accuracy": 0.8898,
+   "shape_matched_share": 0.9444,
+   "note": ""
+  },
+  {
+   "group": "real_vs_synthetic",
+   "label": "Synthetic GPS",
+   "gps": "synthetic",
+   "stop_accuracy": 0.9113,
+   "dev_stop_accuracy": 0.9304,
+   "test_stop_accuracy": 0.9024,
+   "shape_matched_share": 0.9722,
+   "note": ""
+  }
+ ]
+}
