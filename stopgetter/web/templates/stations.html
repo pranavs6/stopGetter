@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}{{ city.name|replace('_', ' ')|title }} stations{% endblock %}
+{% block content %}
+<div class="sg-toolbar">
+  {% if cities|length > 1 %}
+  <form method="get" action="{{ url_for('choose_city') }}" class="govuk-form-group">
+    <label class="govuk-label govuk-label--s" for="city-select">City</label>
+    <select class="govuk-select" id="city-select" name="city">
+      {% for name in cities %}
+      <option value="{{ url_for('stations', city=name) }}" {% if name == city.name %}selected{% endif %}>{{ name|replace('_', ' ')|title }}</option>
+      {% endfor %}
+    </select>
+    <button class="govuk-button govuk-button--secondary" data-module="govuk-button" id="city-go">Show</button>
+  </form>
+  {% endif %}
+  <a href="{{ url_for('overview', city=city.name) }}" class="govuk-link sg-toolbar__link">Back to the map</a>
+</div>
+
+<span class="govuk-caption-l">{{ city.name|replace('_', ' ')|title }}</span>
+<h1 class="govuk-heading-xl">Stations</h1>
+<p class="govuk-body">A station groups the stops that serve one place, like a GTFS parent station. {{ rows|length }} stations{% if derived %}, of which {{ derived }} were derived from stops with the same name within {{ cluster_m|int }} m because the input had no parent_station for them{% else %}, all from the parent_station column in the input{% endif %}.</p>
+
+<div class="govuk-form-group sg-tablefilter">
+  <label class="govuk-label govuk-label--s" for="station-filter">Filter stations</label>
+  <div class="govuk-hint" id="station-filter-hint">Station name, id or route number</div>
+  <input class="govuk-input govuk-!-width-one-half" id="station-filter" type="search" data-filter-table="station-table" aria-describedby="station-filter-hint" autocomplete="off">
+  <p class="govuk-body-s sg-muted" data-filter-count="station-table" aria-live="polite"></p>
+</div>
+
+<div class="sg-table-wrap">
+<table class="govuk-table" id="station-table" data-sortable>
+  <thead class="govuk-table__head">
+    <tr class="govuk-table__row">
+      <th scope="col" class="govuk-table__header">Station</th>
+      <th scope="col" class="govuk-table__header">Id</th>
+      <th scope="col" class="govuk-table__header">Grouping</th>
+      <th scope="col" class="govuk-table__header govuk-table__header--numeric" data-type="number">Routes</th>
+      <th scope="col" class="govuk-table__header govuk-table__header--numeric" data-type="number">Stop visits</th>
+      {% if view.evaluation %}<th scope="col" class="govuk-table__header govuk-table__header--numeric" data-type="number">Stops within 50 m</th>{% endif %}
+      <th scope="col" class="govuk-table__header" data-nosort>Routes through it</th>
+    </tr>
+  </thead>
+  <tbody class="govuk-table__body">
+    {% for s in rows %}
+    <tr class="govuk-table__row" data-filter-text="{{ s.name }} {{ s.id }} {% for r in s.routes %}{{ r.route_id }} {% endfor %}">
+      <td class="govuk-table__cell"><a class="govuk-link" href="{{ url_for('station', city=city.name, station_id=s.id) }}">{{ s.name }}</a></td>
+      <td class="govuk-table__cell"><code>{{ s.id }}</code></td>
+      <td class="govuk-table__cell">{{ s.source }}</td>
+      <td class="govuk-table__cell govuk-table__cell--numeric">{{ s.routes|length }}</td>
+      <td class="govuk-table__cell govuk-table__cell--numeric">{{ s.stops }}</td>
+      {% if view.evaluation %}<td class="govuk-table__cell govuk-table__cell--numeric" data-sort="{{ s.stop_accuracy if s.stop_accuracy is not none else '' }}">{{ s.stop_accuracy|pct }}</td>{% endif %}
+      <td class="govuk-table__cell govuk-body-s">{% for r in s.routes %}{{ r.key }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

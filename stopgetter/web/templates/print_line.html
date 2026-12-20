@@ -1,0 +1,35 @@
+{% extends "print_base.html" %}
+{% block title %}stopgetter - route {{ route.route_id }} direction {{ route.direction }}{% endblock %}
+{% block content %}
+<p class="pr-caption">{{ city.name|replace('_', ' ')|title }}{% if city.gps_label %} · {{ city.gps_label }} GPS{% endif %} · run {{ run_date }}</p>
+<h1>Route {{ route.route_id }}, {{ direction_label }}</h1>
+{% if route.name %}<p class="pr-lede">{{ route.name }}</p>{% endif %}
+<table class="pr-kv">
+  <tbody>
+    <tr><th>Result</th><td><span class="pr-result pr-result--{{ route.result|replace(' ', '-') }}">{{ route.result }}</span></td></tr>
+    <tr><th>Stops</th><td>{{ route.get('stops') }}</td></tr>
+    {% if route.get('stop_accuracy') is not none %}
+    <tr><th>Stops within {{ thresholds.along_route_tolerance_m|int }} m along the route</th><td>{{ route.get('stops_correct') }} of {{ route.get('stops_evaluated') }} ({{ route.get('stop_accuracy')|pct }})</td></tr>
+    <tr><th>Shape</th><td>{% if route.get('shape_matched') %}matched{% else %}differs{% endif %}: coverage {{ route.get('shape_coverage')|pct }}, precision {{ route.get('shape_precision')|pct }}, Hausdorff {{ route.get('shape_hausdorff_m') }} m</td></tr>
+    <tr><th>Reasons for errors</th><td>{{ route.reason_text }}</td></tr>
+    {% endif %}
+    <tr><th>Shape source</th><td>{{ route.get('shape_source') }}{% if route.get('chosen_trip') %}, trip {{ route.get('chosen_trip') }} (agreement {{ route.get('shape_score') }}){% if route.get('trips_stitched') %}, extended with {{ route.get('trips_stitched') }} more {{ 'trip' if route.get('trips_stitched') == 1 else 'trips' }}{% endif %}{% endif %}</td></tr>
+  </tbody>
+</table>
+{{ svg|safe }}
+{% include "_legend.html" %}
+{% if city.note %}<p class="pr-muted">{{ city.note }}</p>{% endif %}
+<table class="pr-compact">
+  <thead><tr><th class="num">Seq</th><th>Input name</th><th>Matched to</th><th>Station</th><th>Status</th><th class="num">Conf.</th>{% if has_truth %}<th class="num">Error</th>{% endif %}</tr></thead>
+  <tbody>
+  {% for s in detail.stops %}
+  <tr>
+    <td class="num">{{ s.sequence }}</td><td>{{ s.name }}</td><td>{{ s.matched_name }}</td><td>{{ s.station_name }}</td>
+    <td><span class="pr-tag pr-tag--{{ s.status }}">{{ s.status }}</span></td>
+    <td class="num">{{ '%.2f'|format(s.confidence) if s.confidence is not none else '' }}</td>
+    {% if has_truth %}<td class="num">{% if s.along_error_m is not none %}<span class="{{ 'pr-wrong' if s.correct == false else '' }}">{{ s.along_error_m|round|int }} m</span>{% else %}<span class="pr-wrong">none</span>{% endif %}</td>{% endif %}
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

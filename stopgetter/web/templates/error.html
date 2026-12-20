@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<h1 class="govuk-heading-l">{{ heading }}</h1>
+<p class="govuk-body">{{ message }}</p>
+{% if hint %}<p class="govuk-body"><code>{{ hint }}</code></p>{% endif %}
+<p class="govuk-body"><a class="govuk-link" href="{{ url_for('index') }}">Back to the start</a></p>
+{% endblock %}

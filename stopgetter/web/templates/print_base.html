@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{% block title %}{% endblock %}</title>
+<style>{{ print_css|safe }}</style>
+</head>
+<body>
+<div class="pr-header">
+  <span class="pr-brand">stopgetter</span>
+  <span class="pr-meta">Bus stop placement report · {{ city.name|replace('_', ' ')|title }}</span>
+</div>
+{% block content %}{% endblock %}
+</body>
+</html>

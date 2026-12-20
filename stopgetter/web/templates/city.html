@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}{{ city.name|replace('_', ' ')|title }} map{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@6.10.0/dist/maplibre-gl.css">
+{% endblock %}
+{% block content %}
+<div class="sg-toolbar">
+  {% if cities|length > 1 %}
+  <form method="get" action="{{ url_for('choose_city') }}" class="govuk-form-group">
+    <label class="govuk-label govuk-label--s" for="city-select">City</label>
+    <select class="govuk-select" id="city-select" name="city">
+      {% for name in cities %}
+      <option value="{{ url_for('overview', city=name) }}" {% if name == city.name %}selected{% endif %}>{{ name|replace('_', ' ')|title }}</option>
+      {% endfor %}
+    </select>
+    <button class="govuk-button govuk-button--secondary" data-module="govuk-button" id="city-go">Show</button>
+  </form>
+  {% endif %}
+  {% if siblings %}
+  <nav class="sg-switch" aria-label="GPS data">
+    <span class="govuk-label govuk-label--s sg-switch__label">GPS data</span>
+    <ul class="sg-switch__list">
+      {% for s in siblings %}
+      <li><a class="sg-switch__item{% if s.current %} sg-switch__item--current{% endif %}" href="{{ url_for('overview', city=s.name) }}"{% if s.current %} aria-current="page"{% endif %}>{{ s.label|capitalize }}</a></li>
+      {% endfor %}
+    </ul>
+  </nav>
+  {% endif %}
+  <a href="{{ url_for('city_pdf', city=city.name) }}" role="button" draggable="false" class="govuk-button" data-module="govuk-button">Download PDF report</a>
+</div>
+
+<span class="govuk-caption-l">{{ city.name|replace('_', ' ')|title }}</span>
+<h1 class="govuk-heading-l">Routes, stops and stations</h1>
+{% if city.note %}
+<div class="govuk-inset-text sg-note">{{ city.note }}</div>
+{% endif %}
+
+<div class="sg-search" role="search" aria-label="Find routes, stops, stations and areas">
+  <div class="govuk-form-group sg-combo">
+    <label class="govuk-label govuk-label--s" for="find">Search routes, stops and stations</label>
+    <div class="govuk-hint" id="find-hint">Route number, end stop, stop name, stop id or station</div>
+    <input class="govuk-input" id="find" type="text" role="combobox" autocomplete="off" spellcheck="false" aria-autocomplete="list" aria-expanded="false" aria-controls="find-results" aria-describedby="find-hint">
+    <div class="sg-combo__results" id="find-results" role="listbox" aria-label="Search results" hidden></div>
+    <p class="govuk-visually-hidden" id="find-status" aria-live="polite"></p>
+  </div>
+  <div class="govuk-form-group">
+    <label class="govuk-label govuk-label--s" for="zone-select">Area</label>
+    <div class="govuk-hint" id="zone-select-hint">{% if view.zones %}Named areas{% else %}No named areas for this city{% endif %}</div>
+    <select class="govuk-select" id="zone-select" aria-describedby="zone-select-hint" {% if not view.zones %}disabled{% endif %}>
+      <option value="">Whole city</option>
+      {% for z in view.zones %}<option value="{{ z.zone_id }}">{{ z.name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="sg-search__buttons">
+    <button type="button" class="govuk-button govuk-button--secondary" data-module="govuk-button" id="draw-box" aria-pressed="false">Draw a box</button>
+    <button type="button" class="govuk-button govuk-button--secondary" data-module="govuk-button" id="clear-selection">Clear selection</button>
+  </div>
+</div>
+
+<div class="sg-citylayout">
+  <div class="sg-mapwrap sg-mapwrap--city">
+    <div id="map" class="sg-citymap" aria-label="Map of all routes"></div>
+    <p class="govuk-body-s sg-muted sg-maphelp" id="map-help">Select a route, stop or station on the map to see its details. Stops and stations appear when you zoom in or select something.</p>
+    <div class="sg-mapcontrols">
+      <div class="sg-layers">
+        <fieldset class="govuk-fieldset sg-layers__group">
+          <legend class="govuk-fieldset__legend govuk-fieldset__legend--s">Show on the map</legend>
+          <div class="govuk-checkboxes govuk-checkboxes--small sg-inline" data-module="govuk-checkboxes">
+            {% set layers = [('routes', 'Routes', true), ('stops', 'Stops', true), ('stations', 'Stations', false), ('dwells', 'GPS dwells', false)] %}
+            {% if view.truth is not none %}{% set layers = layers + [('truth', 'True stops and shapes', false)] %}{% endif %}
+            {% for key, label, on in layers %}
+            <div class="govuk-checkboxes__item">
+              <input class="govuk-checkboxes__input" id="layer-{{ key }}" name="layer" type="checkbox" value="{{ key }}" {% if on %}checked{% endif %}>
+              <label class="govuk-label govuk-checkboxes__label" for="layer-{{ key }}">{{ label }}</label>
+            </div>
+            {% endfor %}
+          </div>
+        </fieldset>
+        <fieldset class="govuk-fieldset sg-layers__group">
+          <legend class="govuk-fieldset__legend govuk-fieldset__legend--s">Direction</legend>
+          <div class="govuk-radios govuk-radios--small sg-inline" data-module="govuk-radios">
+            {% for value, label in [('all', 'Both'), ('0', 'Outbound'), ('1', 'Inbound')] %}
+            <div class="govuk-radios__item">
+              <input class="govuk-radios__input" id="direction-{{ value }}" name="direction" type="radio" value="{{ value }}" {% if value == 'all' %}checked{% endif %}>
+              <label class="govuk-label govuk-radios__label" for="direction-{{ value }}">{{ label }}</label>
+            </div>
+            {% endfor %}
+          </div>
+        </fieldset>
+      </div>
+      <ul class="sg-legend" aria-label="Map key">
+        {% for name, colour in result_colours.items() %}{% if view.evaluation or name == 'not evaluated' %}
+        <li><span class="sg-swatch sg-swatch--line" style="background: {{ colour }}"></span>{{ name|capitalize }}</li>
+        {% endif %}{% endfor %}
+        <li><span class="sg-arrow" aria-hidden="true"></span>Direction of travel</li>
+        <li><span class="sg-swatch sg-swatch--start"></span>First stop</li>
+        <li><span class="sg-swatch sg-swatch--end"></span>Last stop</li>
+        <li><span class="sg-swatch sg-swatch--station"></span>Station</li>
+      </ul>
+      {% if view.evaluation %}
+      <p class="govuk-body-s sg-muted">Good: at least 90% of stops within 50 m of the true stop and the route shape matches. Failed: under 75% of stops correct, or the shape is far off.</p>
+      {% endif %}
+    </div>
+  </div>
+  <aside class="sg-panel" aria-label="Details">
+    <div id="detail" class="sg-detail" hidden></div>
+    <div id="panel" aria-live="polite">
+      <h2 class="govuk-heading-m" id="panel-title">{{ initial.title }}</h2>
+      <dl class="sg-panel__figures">
+        <div><dt>Stops</dt><dd>{{ initial.stops }}</dd></div>
+        <div><dt>Routes</dt><dd>{{ initial.routes }}</dd></div>
+        {% if initial.stop_accuracy is not none %}
+        <div><dt>Stops within 50 m</dt><dd>{{ initial.stop_accuracy|pct }}</dd></div>
+        {% endif %}
+        {% if initial.shape_matched_share is not none %}
+        <div><dt>Shapes matching</dt><dd>{{ initial.shape_matched_share|pct }}</dd></div>
+        {% endif %}
+      </dl>
+      <ul class="sg-tags sg-tags--compact">
+        {% for s, n in initial.status_counts.items() %}<li><strong class="govuk-tag {{ status_tags[s] }}">{{ s }}</strong><span class="sg-count">{{ n }}</span></li>{% endfor %}
+      </ul>
+    </div>
+  </aside>
+</div>
+<script type="application/json" id="city-data">{{ page_data|tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='city.js') }}"></script>
+{% endblock %}

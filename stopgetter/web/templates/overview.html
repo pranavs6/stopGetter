@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}{{ city.name|replace('_', ' ')|title }} routes{% endblock %}
+{% block content %}
+<div class="sg-toolbar">
+  {% if cities|length > 1 %}
+  <form method="get" action="{{ url_for('choose_city') }}" class="govuk-form-group">
+    <label class="govuk-label govuk-label--s" for="city-select">City</label>
+    <select class="govuk-select" id="city-select" name="city">
+      {% for name in cities %}
+      <option value="{{ url_for('summary', city=name) }}" {% if name == city.name %}selected{% endif %}>{{ name|replace('_', ' ')|title }}</option>
+      {% endfor %}
+    </select>
+    <button class="govuk-button govuk-button--secondary" data-module="govuk-button" id="city-go">Show</button>
+  </form>
+  {% endif %}
+  <a href="{{ url_for('city_pdf', city=city.name) }}" role="button" draggable="false" class="govuk-button" data-module="govuk-button">Download PDF report</a>
+  <a href="{{ url_for('overview', city=city.name) }}" class="govuk-link sg-toolbar__link">Back to the map</a>
+</div>
+
+<span class="govuk-caption-l">{{ city.name|replace('_', ' ')|title }}</span>
+<h1 class="govuk-heading-xl">All routes and run details</h1>
+
+{% if city.note %}
+<div class="govuk-notification-banner" role="region" aria-labelledby="note-title" data-module="govuk-notification-banner">
+  <div class="govuk-notification-banner__header">
+    <h2 class="govuk-notification-banner__title" id="note-title">About this data</h2>
+  </div>
+  <div class="govuk-notification-banner__content">
+    <p class="govuk-notification-banner__heading">{{ city.note }}</p>
+  </div>
+</div>
+{% endif %}
+
+<div class="sg-figures">
+  <div class="sg-figure"><span class="sg-figure__value">{{ view.lines }}</span><span class="sg-figure__label">lines ({{ view.routes|length }} route directions)</span></div>
+  <div class="sg-figure"><span class="sg-figure__value">{{ view.metrics.inputs.stops }}</span><span class="sg-figure__label">stops processed</span></div>
+  {% if view.evaluation %}
+  <div class="sg-figure"><span class="sg-figure__value">{{ view.overall.stop_accuracy|pct }}</span><span class="sg-figure__label">stops within {{ thresholds.along_route_tolerance_m|int }} m along the route</span></div>
+  <div class="sg-figure"><span class="sg-figure__value">{{ view.overall.shape_matched_share|pct }}</span><span class="sg-figure__label">route directions with a matching shape</span></div>
+  {% endif %}
+</div>
+
+<h2 class="govuk-heading-m">Stops by status</h2>
+<ul class="sg-tags">
+  {% for s in statuses %}
+  <li><strong class="govuk-tag {{ s.tag }}">{{ s.status }}</strong><span class="sg-count">{{ s.count }}</span></li>
+  {% endfor %}
+</ul>
+
+<h2 class="govuk-heading-m">Run</h2>
+<dl class="govuk-summary-list">
+  <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Generated</dt><dd class="govuk-summary-list__value">{{ view.metrics.generated_at }}</dd></div>
+  <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Run time</dt><dd class="govuk-summary-list__value">{{ view.metrics.elapsed_s }} seconds</dd></div>
+  <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">GPS input</dt><dd class="govuk-summary-list__value">{{ view.metrics.inputs.gps_trips }} trips, {{ view.metrics.inputs.gps_points }} points</dd></div>
+  <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Reference stops</dt><dd class="govuk-summary-list__value">{{ view.metrics.inputs.refs }}</dd></div>
+  {% if view.evaluation %}
+  <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Median along-route error</dt><dd class="govuk-summary-list__value">{{ view.overall.median_along_route_error_m }} m</dd></div>
+  <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Held-out routes</dt><dd class="govuk-summary-list__value">{% if view.evaluation.test %}{{ view.evaluation.test.stop_accuracy|pct }} of stops correct, {{ view.evaluation.test.shape_matched_share|pct }} of shapes matched ({{ view.evaluation.test.routes }} route directions not used for tuning){% else %}none{% endif %}</dd></div>
+  {% endif %}
+  <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Output</dt><dd class="govuk-summary-list__value"><code>{{ geojson_name }}</code></dd></div>
+</dl>
+
+<details class="govuk-details">
+  <summary class="govuk-details__summary"><span class="govuk-details__summary-text">Thresholds used</span></summary>
+  <div class="govuk-details__text">
+    <dl class="govuk-summary-list govuk-summary-list--no-border">
+      {% for k, v in thresholds.items() %}
+      <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">{{ k|replace('_', ' ') }}</dt><dd class="govuk-summary-list__value">{{ v }}</dd></div>
+      {% endfor %}
+    </dl>
+  </div>
+</details>
+
+{% if view.metrics.inputs.issues %}
+<details class="govuk-details">
+  <summary class="govuk-details__summary"><span class="govuk-details__summary-text">Input checks ({{ view.metrics.inputs.issues|length }})</span></summary>
+  <div class="govuk-details__text">
+    <ul class="govuk-list govuk-list--bullet">{% for i in view.metrics.inputs.issues %}<li>{{ i }}</li>{% endfor %}</ul>
+  </div>
+</details>
+{% endif %}
+
+<h2 class="govuk-heading-m">Routes</h2>
+<p class="govuk-body sg-muted">Select a column heading to sort. A stop is correct when it is within {{ thresholds.along_route_tolerance_m|int }} m of the true stop measured along the route.</p>
+<div class="govuk-form-group sg-tablefilter">
+  <label class="govuk-label govuk-label--s" for="route-filter">Filter routes</label>
+  <div class="govuk-hint" id="route-filter-hint">Route number, end stop or result</div>
+  <input class="govuk-input govuk-!-width-one-half" id="route-filter" type="search" data-filter-table="route-table" aria-describedby="route-filter-hint" autocomplete="off">
+  <p class="govuk-body-s sg-muted" data-filter-count="route-table" aria-live="polite"></p>
+</div>
+<div class="sg-table-wrap">
+<table class="govuk-table" id="route-table" data-sortable>
+  <thead class="govuk-table__head">
+    <tr class="govuk-table__row">
+      <th scope="col" class="govuk-table__header">Route</th>
+      <th scope="col" class="govuk-table__header" data-type="number">Direction</th>
+      <th scope="col" class="govuk-table__header">From and to</th>
+      {% if view.evaluation %}<th scope="col" class="govuk-table__header">Result</th>{% endif %}
+      {% if view.evaluation %}<th scope="col" class="govuk-table__header">Split</th>{% endif %}
+      <th scope="col" class="govuk-table__header govuk-table__header--numeric" data-type="number">Stops</th>
+      {% if view.evaluation %}
+      <th scope="col" class="govuk-table__header govuk-table__header--numeric" data-type="number">Stops correct</th>
+      <th scope="col" class="govuk-table__header govuk-table__header--numeric" data-type="number">Shape coverage</th>
+      <th scope="col" class="govuk-table__header govuk-table__header--numeric" data-type="number">Shape precision</th>
+      <th scope="col" class="govuk-table__header">Shape</th>
+      <th scope="col" class="govuk-table__header">Main reason for errors</th>
+      {% else %}
+      <th scope="col" class="govuk-table__header govuk-table__header--numeric" data-type="number">Shape score</th>
+      <th scope="col" class="govuk-table__header">Shape source</th>
+      {% endif %}
+    </tr>
+  </thead>
+  <tbody class="govuk-table__body">
+    {% for r in view.routes %}
+    <tr class="govuk-table__row" data-filter-text="{{ r.route_id }} {{ r.key }} {{ r.name }} {{ r.result }}">
+      <td class="govuk-table__cell" data-sort="{{ r.route_id }}"><a class="govuk-link" href="{{ url_for('line', city=city.name, route_id=r.route_id, direction=r.direction) }}">{{ r.route_id }}</a></td>
+      <td class="govuk-table__cell">{{ r.direction }}</td>
+      <td class="govuk-table__cell">{{ r.name }}</td>
+      {% if view.evaluation %}<td class="govuk-table__cell" data-sort="{{ {'good': 0, 'partly wrong': 1, 'failed': 2}.get(r.result, 3) }}"><strong class="govuk-tag {{ result_tags[r.result] }}">{{ r.result|capitalize }}</strong></td>{% endif %}
+      {% if view.evaluation %}<td class="govuk-table__cell">{{ r.get('split', '') }}</td>{% endif %}
+      <td class="govuk-table__cell govuk-table__cell--numeric">{{ r.get('stops') }}</td>
+      {% if view.evaluation %}
+      <td class="govuk-table__cell govuk-table__cell--numeric" data-sort="{{ r.get('stop_accuracy', '') }}">{{ r.get('stop_accuracy')|pct }}</td>
+      <td class="govuk-table__cell govuk-table__cell--numeric" data-sort="{{ r.get('shape_coverage', '') }}">{{ r.get('shape_coverage')|pct }}</td>
+      <td class="govuk-table__cell govuk-table__cell--numeric" data-sort="{{ r.get('shape_precision', '') }}">{{ r.get('shape_precision')|pct }}</td>
+      <td class="govuk-table__cell">{% if r.get('shape_matched') %}<strong class="govuk-tag govuk-tag--green">Matched</strong>{% else %}<strong class="govuk-tag govuk-tag--yellow">Differs</strong>{% endif %}</td>
+      <td class="govuk-table__cell">{{ r.main_reason or 'None' }}</td>
+      {% else %}
+      <td class="govuk-table__cell govuk-table__cell--numeric">{{ r.get('shape_score', '') }}</td>
+      <td class="govuk-table__cell">{{ r.get('shape_source', '') }}</td>
+      {% endif %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

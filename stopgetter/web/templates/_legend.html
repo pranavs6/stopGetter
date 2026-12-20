@@ -1,0 +1,10 @@
+<ul class="pr-legend">
+  {% for s in statuses %}<li><span class="sw" style="background: {{ colours[s.status] }}"></span>{{ s.status }}</li>{% endfor %}
+  <li><span class="sw" style="background: #ffffff; border: 1px solid #0b0c0c"></span>true stop</li>
+  <li>grey band: true shape</li>
+  <li>blue line: generated shape</li>
+  <li>red line: wrong stop to true position</li>
+  <li>arrows: direction of travel</li>
+  <li><span class="sw" style="background: #ffffff; border: 2px solid #0b0c0c"></span>first stop</li>
+  <li><span class="sw" style="background: #0b0c0c"></span>last stop</li>
+</ul>

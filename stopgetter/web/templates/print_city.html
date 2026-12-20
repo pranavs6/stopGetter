@@ -1,0 +1,147 @@
+{% extends "print_base.html" %}
+{% block title %}stopgetter report - {{ city.name|replace('_', ' ')|title }}{% endblock %}
+{% block content %}
+<section class="pr-cover">
+<p class="pr-caption">{{ city.name|replace('_', ' ')|title }}{% if city.gps_label %} · {{ city.gps_label }} GPS{% endif %} · run {{ run_date }}</p>
+<h1>Bus stop placement: summary</h1>
+<p class="pr-lede">{{ description }}</p>
+<p class="pr-small pr-muted">This run: {{ view.lines }} bus lines, {{ view.routes|length }} route directions, {{ view.metrics.inputs.stops|count }} stops{% if view.metrics.gps_enabled %}, {{ view.metrics.inputs.gps_trips|count }} GPS trips{% endif %}.{% if city.note %} {{ city.note }}{% endif %}</p>
+
+<div class="pr-figures">
+  {% for f in headline %}
+  <div class="pr-figure">
+    <span class="pr-figure__value">{{ f.value }}</span>
+    <span class="pr-figure__label">{{ f.label }}</span>
+    <span class="pr-figure__held">{{ f.held }}</span>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="pr-map">{{ city_map|safe }}</div>
+<div class="pr-mapkey">
+  <ul class="pr-legend pr-legend--lines">
+    {% for name in ['good', 'partly wrong', 'failed'] %}<li><span class="ln" style="background: {{ result_colours[name] }}"></span>{{ name|capitalize }} ({{ summary.results[name] }})</li>{% endfor %}
+  </ul>
+  <p class="pr-mapnote">Arrows show the direction of travel.{% if view.evaluation %} Good: at least 90% of stops within {{ thresholds.along_route_tolerance_m|int }} m and the shape matches. Failed: under 75% of stops within {{ thresholds.along_route_tolerance_m|int }} m, or under 80% of the true route covered.{% endif %}</p>
+</div>
+
+{% if comparison %}
+<table class="pr-compare pr-avoid">
+  <thead><tr><th>Comparison</th><th>Configuration</th><th>GPS</th><th class="num">Stops within {{ thresholds.along_route_tolerance_m|int }} m</th><th class="num">Held-out stops</th><th class="num">Shapes match</th></tr></thead>
+  {% for group in comparison %}
+  <tbody>
+  {% for row in group.rows %}
+  <tr{% if row.this %} class="pr-this"{% endif %}>{% if loop.first %}<th rowspan="{{ group.rows|length }}" class="pr-group">{{ group.title }}</th>{% endif %}<td>{{ row.label }}{% if row.this %} (this report){% endif %}</td><td>{{ row.gps }}</td><td class="num">{{ row.stops|pct }}</td><td class="num">{{ row.test|pct }}</td><td class="num">{{ row.shapes|pct }}</td></tr>
+  {% endfor %}
+  </tbody>
+  {% endfor %}
+</table>
+{% endif %}
+
+<dl class="pr-three">
+  <div><dt>What works</dt><dd>{{ summary.works }}</dd></div>
+  <div><dt>Where it fails</dt><dd>{{ summary.fails }}</dd></div>
+  <div><dt>Next fix</dt><dd>{{ summary.next }}</dd></div>
+</dl>
+</section>
+
+<section class="pr-break">
+<h2>All route directions, worst first</h2>
+{% if view.evaluation %}<p class="pr-muted pr-small">Stops are correct when within {{ thresholds.along_route_tolerance_m|int }} m of the true stop, measured along the true route. Held-out routes were not looked at while tuning.</p>{% endif %}
+<table class="pr-compact pr-routes">
+  <thead><tr><th>Route</th><th>Direction</th><th>From and to</th><th class="num">Stops</th>{% if view.evaluation %}<th class="num">Within {{ thresholds.along_route_tolerance_m|int }} m</th><th>Shape</th><th>Set</th>{% endif %}<th>Result</th></tr></thead>
+  <tbody>
+  {% for r in ordered %}
+  <tr>
+    <td><strong>{{ r.route_id }}</strong></td><td>{{ direction_labels.get(r.direction, r.direction) }}</td><td class="pr-wrap">{{ r.name }}</td><td class="num">{{ r.get('stops') }}</td>
+    {% if view.evaluation %}<td class="num">{{ r.get('stop_accuracy')|pct }}</td><td>{% if r.get('shape_matched') %}matches{% else %}differs{% endif %}</td><td>{% if r.get('split') == 'test' %}held out{% elif r.get('split') == 'dev' %}tuning{% endif %}</td>{% endif %}
+    <td><span class="pr-result pr-result--{{ r.result|replace(' ', '-') }}">{{ r.result }}</span></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</section>
+
+{% if worst %}
+<section class="pr-weakest">
+<h2>The {{ worst|length }} weakest route directions</h2>
+<p class="pr-muted pr-small">Each route's own PDF has the full stop list. On the maps the grey band is the true route, the blue line is the generated route, and red lines join a wrong stop to its true position.</p>
+<div class="pr-cards">
+{% for item in worst %}
+<div class="pr-card">
+  <h3>Route {{ item.route.route_id }} {{ direction_labels.get(item.route.direction, item.route.direction) }}</h3>
+  <p class="pr-card__name">{{ item.route.name }}</p>
+  <p class="pr-small"><span class="pr-result pr-result--{{ item.route.result|replace(' ', '-') }}">{{ item.route.result }}</span> {{ item.route.get('stop_accuracy')|pct }} of stops correct, shape coverage {{ item.route.get('shape_coverage')|pct }}</p>
+  {{ item.svg|safe }}
+  <p class="pr-small"><strong>Main reason:</strong> {{ item.reason }}</p>
+</div>
+{% endfor %}
+</div>
+{% include "_legend.html" %}
+</section>
+{% endif %}
+
+{% if appendix %}
+<section class="pr-break">
+<h2>Technical appendix</h2>
+<p class="pr-muted">Run finished {{ view.metrics.generated_at }} in {{ view.metrics.elapsed_s }} seconds. Output: {{ geojson_name }}. GPS input: {{ view.metrics.inputs.gps_trips }} trips, {{ view.metrics.inputs.gps_points }} points.</p>
+{% if view.evaluation %}
+<h3>Accuracy by split</h3>
+<table class="pr-avoid">
+  <thead><tr><th>Split</th><th class="num">Route directions</th><th class="num">Stops</th><th class="num">Stops correct</th><th class="num">Shapes matched</th><th class="num">Routes with 90% or more</th><th class="num">Median along-route error</th></tr></thead>
+  <tbody>
+    {% for key, label in [('overall', 'All routes'), ('dev', 'Development routes'), ('test', 'Held-out routes')] %}
+    {% set a = view.evaluation.get(key) %}
+    {% if a %}
+    <tr><td>{{ label }}</td><td class="num">{{ a.routes }}</td><td class="num">{{ a.stops }}</td><td class="num">{{ a.stop_accuracy|pct }}</td><td class="num">{{ a.shape_matched_share|pct }}</td><td class="num">{{ a.routes_stop_accuracy_ge_90_share|pct }}</td><td class="num">{{ a.median_along_route_error_m }} m</td></tr>
+    {% endif %}
+    {% endfor %}
+  </tbody>
+</table>
+{% if steps %}
+<h3>Before and after</h3>
+<table class="pr-avoid">
+  <thead><tr><th>Configuration</th><th>GPS</th><th class="num">Stops correct</th><th class="num">Development</th><th class="num">Held out</th><th class="num">Shapes matched</th></tr></thead>
+  <tbody>{% for row in steps %}<tr><td>{{ row.label }}{% if row.note %} <span class="pr-muted">({{ row.note }})</span>{% endif %}</td><td>{{ row.gps }}</td><td class="num">{{ row.stops|pct }}</td><td class="num">{{ row.dev|pct }}</td><td class="num">{{ row.test|pct }}</td><td class="num">{{ row.shapes|pct }}</td></tr>{% endfor %}</tbody>
+</table>
+{% endif %}
+<h3>Accuracy by how the stop was placed</h3>
+<table class="pr-avoid">
+  <thead><tr><th>Status</th><th>Meaning</th><th class="num">Stops</th><th class="num">Correct</th></tr></thead>
+  <tbody>
+  {% for s in summary.status_accuracy %}
+  <tr><td><span class="pr-tag pr-tag--{{ s.status }}">{{ s.status }}</span></td><td>{{ status_text[s.status] }}</td><td class="num">{{ s.stops }}</td><td class="num">{{ (s.accuracy)|pct }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<h3>Why stops are wrong</h3>
+<table class="pr-avoid">
+  <thead><tr><th>Reason</th><th class="num">Stops</th></tr></thead>
+  <tbody>{% for r in summary.reasons %}<tr><td>{{ r.reason }}</td><td class="num">{{ r.stops }}</td></tr>{% endfor %}</tbody>
+</table>
+{% else %}
+<h3>Stops by status</h3>
+<ul class="pr-statuses">
+  {% for s in statuses %}<li><span class="pr-tag pr-tag--{{ s.status }}">{{ s.status }}</span><strong>{{ s.count }}</strong></li>{% endfor %}
+</ul>
+{% endif %}
+<h3>Method</h3>
+<ol class="pr-steps">
+  <li>GPS: clean each trip (coordinate scaling, duplicate timestamps, speed spikes), map-match it with OSRM using a bus profile (bus lanes, bus gates and busways allowed), remove loops and spurs that other trips do not confirm, keep the trip that agrees best with the others as the route shape, and extend it at either end with partial trips that overlap it. DBSCAN finds places where buses dwelt.</li>
+  <li>Candidates: for each listed stop, look up reference stops by exact normalised name or id, then stage name, then fuzzy name (cut-off {{ thresholds.fuzzy_cutoff }}), then name near the given coordinate.</li>
+  <li>Search: one pass over the whole route chooses a candidate, or a skip, for every stop. Each choice costs its distance from the GPS shape, less if a dwell supports it; moving backwards along the shape is not allowed; consecutive choices cost the gap between the OSRM road distance (kerb-side approach) and the distance along the shape. Transitions look up to {{ search.window }} stops ahead, and each skipped stop costs {{ search.skip_penalty_m|int }} m.</li>
+  <li>Gaps: skipped and unmatched stops are placed on the GPS shape, first on dwells taken in order, then from their listed coordinate, then by spacing between known neighbours along the shape.</li>
+  <li>Stations: stops are grouped by the parent_station column when the input has one, otherwise by the same normalised name within {{ stations.cluster_m|int }} m.</li>
+  <li>Evaluation: a stop is correct if it lies within {{ thresholds.along_route_tolerance_m|int }} m of the true stop measured along the true route, with sideways offset capped at {{ thresholds.lateral_cap_m|int }} m. A shape matches if at least {{ (thresholds.shape_match_threshold * 100)|int }}% of the true shape is within {{ thresholds.shape_tolerance_m|int }} m of it and the reverse.</li>
+</ol>
+<h3>Thresholds</h3>
+<table class="pr-kv pr-avoid">
+  <tbody>{% for k, v in thresholds.items() %}<tr><th>{{ k|replace('_', ' ') }}</th><td>{{ v }}</td></tr>{% endfor %}</tbody>
+</table>
+{% if view.metrics.inputs.issues %}
+<h3>Input checks</h3>
+<ul>{% for i in view.metrics.inputs.issues %}<li>{{ i }}</li>{% endfor %}</ul>
+{% endif %}
+</section>
+{% endif %}
+{% endblock %}

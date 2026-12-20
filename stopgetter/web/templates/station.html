@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}{{ station.name }}{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@6.10.0/dist/maplibre-gl.css">
+{% endblock %}
+{% block beforecontent %}
+<nav class="govuk-breadcrumbs" aria-label="Breadcrumb">
+  <ol class="govuk-breadcrumbs__list">
+    <li class="govuk-breadcrumbs__list-item"><a class="govuk-breadcrumbs__link" href="{{ url_for('overview', city=city.name) }}">{{ city.name|replace('_', ' ')|title }} map</a></li>
+    <li class="govuk-breadcrumbs__list-item"><a class="govuk-breadcrumbs__link" href="{{ url_for('stations', city=city.name) }}">All stations</a></li>
+    <li class="govuk-breadcrumbs__list-item">{{ station.name }}</li>
+  </ol>
+</nav>
+{% endblock %}
+{% block content %}
+<span class="govuk-caption-l">Station</span>
+<h1 class="govuk-heading-xl">{{ station.name }}</h1>
+
+<dl class="govuk-summary-list">
+  <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Station id</dt><dd class="govuk-summary-list__value"><code>{{ station.id }}</code></dd></div>
+  <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Grouping</dt><dd class="govuk-summary-list__value">{% if station.source == 'given' %}From the parent_station column in the input{% else %}Derived: stops with the same name within {{ city.settings.stations.cluster_m|int }} m{% endif %}</dd></div>
+  <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Stops</dt><dd class="govuk-summary-list__value">{{ station.stops }} stop visits on {{ station.routes|length }} route directions</dd></div>
+  {% if station.stop_accuracy is not none %}
+  <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Stops within 50 m</dt><dd class="govuk-summary-list__value">{{ station.stops_correct }} of {{ station.stops }} ({{ station.stop_accuracy|pct }})</dd></div>
+  {% endif %}
+</dl>
+
+<ul class="sg-legend">
+  {% for s, c in colours.items() %}{% if station.status_counts.get(s) %}<li><span class="sg-swatch" style="background: {{ c }}"></span>{{ s }}</li>{% endif %}{% endfor %}
+  <li><span class="sg-arrow" aria-hidden="true"></span>direction of travel</li>
+  <li>route lines coloured by result</li>
+</ul>
+<div class="sg-mapwrap"><div id="map" role="img" aria-label="Map of the stops in {{ station.name }} and the routes through it"></div></div>
+
+<h2 class="govuk-heading-m">Routes through this station</h2>
+<div class="sg-table-wrap">
+<table class="govuk-table" data-sortable>
+  <thead class="govuk-table__head">
+    <tr class="govuk-table__row">
+      <th scope="col" class="govuk-table__header">Route</th>
+      <th scope="col" class="govuk-table__header">Direction</th>
+      <th scope="col" class="govuk-table__header">From and to</th>
+      <th scope="col" class="govuk-table__header govuk-table__header--numeric" data-type="number">Stop number here</th>
+      <th scope="col" class="govuk-table__header">Route result</th>
+    </tr>
+  </thead>
+  <tbody class="govuk-table__body">
+    {% for r in station.routes %}
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell"><a class="govuk-link" href="{{ url_for('line', city=city.name, route_id=r.route_id, direction=r.direction) }}">{{ r.route_id }}</a></td>
+      <td class="govuk-table__cell">{{ r.direction_label|capitalize }}</td>
+      <td class="govuk-table__cell">{{ r.name }}</td>
+      <td class="govuk-table__cell govuk-table__cell--numeric" data-sort="{{ r.sequences[0] }}">{{ r.sequences|join(', ') }}</td>
+      <td class="govuk-table__cell"><strong class="govuk-tag {{ result_tags[r.result] }}">{{ r.result|capitalize }}</strong></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<h2 class="govuk-heading-m">Stops in this station</h2>
+<div class="sg-table-wrap">
+<table class="govuk-table" data-sortable>
+  <thead class="govuk-table__head">
+    <tr class="govuk-table__row">
+      <th scope="col" class="govuk-table__header">Route</th>
+      <th scope="col" class="govuk-table__header govuk-table__header--numeric" data-type="number">Seq</th>
+      <th scope="col" class="govuk-table__header">Stop name as listed</th>
+      <th scope="col" class="govuk-table__header">Matched to</th>
+      <th scope="col" class="govuk-table__header">Status</th>
+      <th scope="col" class="govuk-table__header govuk-table__header--numeric" data-type="number">Confidence</th>
+      {% if station.stop_accuracy is not none %}<th scope="col" class="govuk-table__header govuk-table__header--numeric" data-type="number">Error against truth</th>{% endif %}
+    </tr>
+  </thead>
+  <tbody class="govuk-table__body">
+    {% for m in station.members %}
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell"><a class="govuk-link" href="{{ url_for('line', city=city.name, route_id=m.route_id, direction=m.direction) }}">{{ m.route_key }}</a></td>
+      <td class="govuk-table__cell govuk-table__cell--numeric">{{ m.sequence }}</td>
+      <td class="govuk-table__cell">{{ m.name }}</td>
+      <td class="govuk-table__cell">{{ m.matched_name }}</td>
+      <td class="govuk-table__cell" data-sort="{{ m.status }}"><strong class="govuk-tag {{ status_tags[m.status] }}">{{ m.status }}</strong></td>
+      <td class="govuk-table__cell govuk-table__cell--numeric">{{ '%.2f'|format(m.confidence) if m.confidence is not none else '' }}</td>
+      {% if station.stop_accuracy is not none %}
+      <td class="govuk-table__cell govuk-table__cell--numeric" data-sort="{{ m.error_m if m.error_m is not none else '' }}">{% if m.error_m is not none %}<span class="{{ 'sg-wrong' if m.correct == false else '' }}">{{ m.error_m|round|int }} m</span>{% endif %}</td>
+      {% endif %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+<script type="application/json" id="station-data">{{ page_data|tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='station.js') }}"></script>
+{% endblock %}

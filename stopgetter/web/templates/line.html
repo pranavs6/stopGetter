@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Route {{ route.route_id }} direction {{ route.direction }}{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@6.10.0/dist/maplibre-gl.css">
+{% endblock %}
+{% block beforecontent %}
+<nav class="govuk-breadcrumbs" aria-label="Breadcrumb">
+  <ol class="govuk-breadcrumbs__list">
+    <li class="govuk-breadcrumbs__list-item"><a class="govuk-breadcrumbs__link" href="{{ url_for('overview', city=city.name) }}">{{ city.name|replace('_', ' ')|title }} map</a></li>
+    <li class="govuk-breadcrumbs__list-item"><a class="govuk-breadcrumbs__link" href="{{ url_for('summary', city=city.name) }}">All routes</a></li>
+    <li class="govuk-breadcrumbs__list-item">Route {{ route.route_id }} direction {{ route.direction }}</li>
+  </ol>
+</nav>
+{% endblock %}
+{% block content %}
+<span class="govuk-caption-l">{{ city.name|replace('_', ' ')|title }}</span>
+<h1 class="govuk-heading-xl">Route {{ route.route_id }}, {{ direction_label }}</h1>
+{% if route.name %}<p class="govuk-body-l">{{ route.name }}</p>{% endif %}
+
+<div class="sg-toolbar">
+  <a href="{{ url_for('line_pdf', city=city.name, route_id=route.route_id, direction=route.direction) }}" role="button" draggable="false" class="govuk-button" data-module="govuk-button">Download line PDF</a>
+  <a href="{{ url_for('city_pdf', city=city.name) }}" role="button" draggable="false" class="govuk-button govuk-button--secondary" data-module="govuk-button">Download city PDF</a>
+</div>
+
+<dl class="govuk-summary-list">
+  <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Stops</dt><dd class="govuk-summary-list__value">{{ route.get('stops') }}</dd></div>
+  {% if route.get('stop_accuracy') is not none %}
+  <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Stops correct</dt><dd class="govuk-summary-list__value">{{ route.get('stops_correct') }} of {{ route.get('stops_evaluated') }} ({{ route.get('stop_accuracy')|pct }})</dd></div>
+  <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Shape</dt><dd class="govuk-summary-list__value">{% if route.get('shape_matched') %}<strong class="govuk-tag govuk-tag--green">Matched</strong>{% else %}<strong class="govuk-tag govuk-tag--yellow">Differs</strong>{% endif %} coverage {{ route.get('shape_coverage')|pct }}, precision {{ route.get('shape_precision')|pct }}, Hausdorff {{ route.get('shape_hausdorff_m') }} m</dd></div>
+  <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Reasons for errors</dt><dd class="govuk-summary-list__value">{{ route.reason_text }}</dd></div>
+  {% endif %}
+  <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Shape source</dt><dd class="govuk-summary-list__value">{{ route.get('shape_source') }}{% if route.get('chosen_trip') %}, trip {{ route.get('chosen_trip') }} chosen from {{ route.get('trips_matched') }} matched of {{ route.get('trips_available') }} (agreement {{ route.get('shape_score') }}){% if route.get('trips_stitched') %}, extended with {{ route.get('trips_stitched') }} more {{ 'trip' if route.get('trips_stitched') == 1 else 'trips' }}{% endif %}{% endif %}</dd></div>
+</dl>
+
+<h2 class="govuk-heading-m">Map</h2>
+<div class="sg-filter govuk-form-group">
+  <fieldset class="govuk-fieldset">
+    <legend class="govuk-fieldset__legend govuk-fieldset__legend--s">Show stops with status</legend>
+    <div class="govuk-checkboxes govuk-checkboxes--small" data-module="govuk-checkboxes">
+      {% for s in statuses %}
+      <div class="govuk-checkboxes__item">
+        <input class="govuk-checkboxes__input" id="status-{{ s.status }}" name="status-filter" type="checkbox" value="{{ s.status }}" checked>
+        <label class="govuk-label govuk-checkboxes__label" for="status-{{ s.status }}">{{ s.status }} ({{ s.count }})</label>
+      </div>
+      {% endfor %}
+      {% if has_truth %}
+      <div class="govuk-checkboxes__item">
+        <input class="govuk-checkboxes__input" id="only-wrong" type="checkbox" value="wrong">
+        <label class="govuk-label govuk-checkboxes__label" for="only-wrong">Only stops outside tolerance</label>
+      </div>
+      {% endif %}
+    </div>
+  </fieldset>
+</div>
+<ul class="sg-legend">
+  {% for s in statuses %}<li><span class="sg-swatch" style="background: {{ colours[s.status] }}"></span>{{ s.status }}</li>{% endfor %}
+  {% if has_truth %}<li><span class="sg-swatch sg-swatch--ring"></span>true stop</li>{% endif %}
+  <li><span class="sg-swatch sg-swatch--input"></span>input coordinate</li>
+  {% if has_truth %}<li><span class="sg-swatch sg-swatch--line sg-swatch--truth"></span>true shape</li>{% endif %}
+  <li><span class="sg-swatch sg-swatch--line sg-swatch--generated"></span>generated shape</li>
+  {% if has_truth %}<li><span class="sg-swatch sg-swatch--line sg-swatch--error"></span>wrong stop to true position</li>{% endif %}
+  <li><span class="sg-arrow" aria-hidden="true"></span>direction of travel</li>
+  <li><span class="sg-swatch sg-swatch--start"></span>first stop</li>
+  <li><span class="sg-swatch sg-swatch--end"></span>last stop</li>
+</ul>
+<div class="sg-mapwrap"><div id="map" role="img" aria-label="Map of route {{ route.route_id }} direction {{ route.direction }}"></div></div>
+<p class="govuk-body-s sg-muted">Base map tiles load from OpenFreeMap. The PDF uses a plain drawing without tiles.</p>
+
+<h2 class="govuk-heading-m">Stops</h2>
+<div class="sg-table-wrap">
+<table class="govuk-table" id="stop-table" data-sortable>
+  <thead class="govuk-table__head">
+    <tr class="govuk-table__row">
+      <th scope="col" class="govuk-table__header govuk-table__header--numeric" data-type="number">Seq</th>
+      <th scope="col" class="govuk-table__header">Input name</th>
+      <th scope="col" class="govuk-table__header">Matched to</th>
+      <th scope="col" class="govuk-table__header">Station</th>
+      <th scope="col" class="govuk-table__header">Status</th>
+      <th scope="col" class="govuk-table__header">Source</th>
+      <th scope="col" class="govuk-table__header govuk-table__header--numeric" data-type="number">Confidence</th>
+      {% if has_truth %}
+      <th scope="col" class="govuk-table__header">True name</th>
+      <th scope="col" class="govuk-table__header govuk-table__header--numeric" data-type="number">Along-route error</th>
+      {% endif %}
+      <th scope="col" class="govuk-table__header" data-nosort>Note</th>
+    </tr>
+  </thead>
+  <tbody class="govuk-table__body">
+    {% for s in detail.stops %}
+    <tr class="govuk-table__row" data-status="{{ s.status }}" data-correct="{{ 'false' if s.correct == false else 'true' }}">
+      <td class="govuk-table__cell govuk-table__cell--numeric">{{ s.sequence }}</td>
+      <td class="govuk-table__cell">{{ s.name }}</td>
+      <td class="govuk-table__cell">{{ s.matched_name }}</td>
+      <td class="govuk-table__cell">{% if s.station_id %}<a class="govuk-link" href="{{ url_for('station', city=city.name, station_id=s.station_id) }}">{{ s.station_name or s.station_id }}</a>{% endif %}</td>
+      <td class="govuk-table__cell" data-sort="{{ s.status }}"><strong class="govuk-tag {{ tags[s.status] }}">{{ s.status }}</strong></td>
+      <td class="govuk-table__cell">{{ s.source }}</td>
+      <td class="govuk-table__cell govuk-table__cell--numeric">{{ '%.2f'|format(s.confidence) if s.confidence is not none else '' }}</td>
+      {% if has_truth %}
+      <td class="govuk-table__cell">{{ s.truth_name }}</td>
+      <td class="govuk-table__cell govuk-table__cell--numeric" data-sort="{{ s.along_error_m if s.along_error_m is not none else '' }}">{% if s.along_error_m is not none %}<span class="{{ 'sg-wrong' if s.correct == false else '' }}">{{ s.along_error_m|round|int }} m</span>{% else %}<span class="sg-wrong">none</span>{% endif %}</td>
+      {% endif %}
+      <td class="govuk-table__cell govuk-body-s">{{ s.note }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+<script type="application/json" id="route-data">{{ detail|tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='line.js') }}"></script>
+{% endblock %}
