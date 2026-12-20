@@ -1,0 +1,132 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Siri xmlns="http://www.siri.org.uk/siri" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="2.0" xsi:schemaLocation="http://www.siri.org.uk/siri http://www.siri.org.uk/schema/2.0/xsd/siri.xsd">
+  <ServiceDelivery>
+    <ResponseTimestamp>2026-12-20T21:18:43.781+00:00</ResponseTimestamp>
+    <ProducerRef>DepartmentForTransport</ProducerRef>
+    <VehicleMonitoringDelivery>
+      <ResponseTimestamp>2026-12-20T21:18:43.781+00:00</ResponseTimestamp>
+      <RequestMessageRef>93284fae-a872-4222-83d6-34beccf37f20</RequestMessageRef>
+      <ValidUntil>2026-12-20T21:23:43.781+00:00</ValidUntil>
+      <ShortestPossibleCycle>PT5S</ShortestPossibleCycle>
+      <VehicleActivity>
+        <RecordedAtTime>2026-12-20T20:24:24+00:00</RecordedAtTime>
+        <ItemIdentifier>5df600df-e8d6-4cfa-8f5f-7895ae815043</ItemIdentifier>
+        <ValidUntilTime>2026-12-20T21:23:43.781+00:00</ValidUntilTime>
+        <MonitoredVehicleJourney>
+          <LineRef>410</LineRef>
+          <DirectionRef>2</DirectionRef>
+          <PublishedLineName>297</PublishedLineName>
+          <OperatorRef>TFLO</OperatorRef>
+          <OriginRef>490007913Z4</OriginRef>
+          <OriginName>Haven Green / Ealing Broadway Stn</OriginName>
+          <DestinationRef>490009844S</DestinationRef>
+          <DestinationName>Meyrick Road</DestinationName>
+          <OriginAimedDepartureTime>2026-12-20T19:54:00+00:00</OriginAimedDepartureTime>
+          <Monitored>true</Monitored>
+          <VehicleLocation>
+            <Longitude>-0.260605</Longitude>
+            <Latitude>51.563556</Latitude>
+          </VehicleLocation>
+          <Bearing>315</Bearing>
+          <VehicleJourneyRef>331974</VehicleJourneyRef>
+          <VehicleRef>LV23DJF</VehicleRef>
+        </MonitoredVehicleJourney>
+      </VehicleActivity>
+      <VehicleActivity>
+        <RecordedAtTime>2026-12-20T21:18:11+00:00</RecordedAtTime>
+        <ItemIdentifier>04f3eba1-94e1-459b-a5b6-a5fc25021c3d</ItemIdentifier>
+        <ValidUntilTime>2026-12-20T21:23:43.781+00:00</ValidUntilTime>
+        <MonitoredVehicleJourney>
+          <LineRef>165</LineRef>
+          <DirectionRef>2</DirectionRef>
+          <PublishedLineName>19</PublishedLineName>
+          <OperatorRef>TFLO</OperatorRef>
+          <OriginRef>490000083AP</OriginRef>
+          <OriginName>Finsbury Park Interchange</OriginName>
+          <DestinationRef>490000083G</DestinationRef>
+          <DestinationName>Finsbury Park Interchange</DestinationName>
+          <OriginAimedDepartureTime>2026-12-20T21:22:00+00:00</OriginAimedDepartureTime>
+          <Monitored>true</Monitored>
+          <VehicleLocation>
+            <Longitude>-0.105674</Longitude>
+            <Latitude>51.564262</Latitude>
+          </VehicleLocation>
+          <Bearing>0</Bearing>
+          <VehicleJourneyRef>228828</VehicleJourneyRef>
+          <VehicleRef>LTZ1431</VehicleRef>
+        </MonitoredVehicleJourney>
+      </VehicleActivity>
+      <VehicleActivity>
+        <RecordedAtTime>2026-12-20T21:18:31+00:00</RecordedAtTime>
+        <ItemIdentifier>3a309e01-e8e8-49f3-9e85-fa0c68822173</ItemIdentifier>
+        <ValidUntilTime>2026-12-20T21:23:43.781+00:00</ValidUntilTime>
+        <MonitoredVehicleJourney>
+          <LineRef>165</LineRef>
+          <DirectionRef>2</DirectionRef>
+          <PublishedLineName>19</PublishedLineName>
+          <OperatorRef>TFLO</OperatorRef>
+          <OriginRef>490014050D</OriginRef>
+          <OriginName>Victoria Bus Station</OriginName>
+          <DestinationRef>490000083AP</DestinationRef>
+          <DestinationName>Finsbury Park Interchange</DestinationName>
+          <OriginAimedDepartureTime>2026-12-20T20:41:00+00:00</OriginAimedDepartureTime>
+          <Monitored>true</Monitored>
+          <VehicleLocation>
+            <Longitude>-0.103211</Longitude>
+            <Latitude>51.537173</Latitude>
+          </VehicleLocation>
+          <Bearing>0</Bearing>
+          <VehicleJourneyRef>228848</VehicleJourneyRef>
+          <VehicleRef>LTZ1440</VehicleRef>
+        </MonitoredVehicleJourney>
+      </VehicleActivity>
+      <VehicleActivity>
+        <RecordedAtTime>2026-12-20T19:54:39+00:00</RecordedAtTime>
+        <ItemIdentifier>d823a98c-42ba-4020-a83f-3d89b51dafae</ItemIdentifier>
+        <ValidUntilTime>2026-12-20T21:23:43.781+00:00</ValidUntilTime>
+        <MonitoredVehicleJourney>
+          <LineRef>342</LineRef>
+          <DirectionRef>1</DirectionRef>
+          <PublishedLineName>73</PublishedLineName>
+          <OperatorRef>TFLO</OperatorRef>
+          <OriginRef>490012837J</OriginRef>
+          <OriginName>Stoke Newington Common</OriginName>
+          <DestinationName>Clapton</DestinationName>
+          <OriginAimedDepartureTime>2026-12-20T19:35:00+00:00</OriginAimedDepartureTime>
+          <Monitored>true</Monitored>
+          <VehicleLocation>
+            <Longitude>-0.053956</Longitude>
+            <Latitude>51.547656</Latitude>
+          </VehicleLocation>
+          <Bearing>45</Bearing>
+          <VehicleJourneyRef>391838</VehicleJourneyRef>
+          <VehicleRef>LTZ1355</VehicleRef>
+        </MonitoredVehicleJourney>
+      </VehicleActivity>
+      <VehicleActivity>
+        <RecordedAtTime>2026-12-20T21:18:14+00:00</RecordedAtTime>
+        <ItemIdentifier>ed07731b-6b6d-46f9-8c27-859961b19840</ItemIdentifier>
+        <ValidUntilTime>2026-12-20T21:23:43.781+00:00</ValidUntilTime>
+        <MonitoredVehicleJourney>
+          <LineRef>342</LineRef>
+          <DirectionRef>1</DirectionRef>
+          <PublishedLineName>73</PublishedLineName>
+          <OperatorRef>TFLO</OperatorRef>
+          <OriginRef>490010689OJ</OriginRef>
+          <OriginName>Oxford Circus Station  / Great Titchfiel</OriginName>
+          <DestinationRef>490012837J</DestinationRef>
+          <DestinationName>Stoke Newington Common</DestinationName>
+          <OriginAimedDepartureTime>2026-12-20T21:07:00+00:00</OriginAimedDepartureTime>
+          <Monitored>true</Monitored>
+          <VehicleLocation>
+            <Longitude>-0.135003</Longitude>
+            <Latitude>51.521038</Latitude>
+          </VehicleLocation>
+          <Bearing>315</Bearing>
+          <VehicleJourneyRef>391922</VehicleJourneyRef>
+          <VehicleRef>LTZ1590</VehicleRef>
+        </MonitoredVehicleJourney>
+      </VehicleActivity>
+    </VehicleMonitoringDelivery>
+  </ServiceDelivery>
+</Siri>
