@@ -63,7 +63,7 @@ Output is one `generated/<city>.geojson` plus metrics and PDF reports. Schemas i
 |---|---|
 | ![Route 8 outbound](docs/img/route.png) | ![City report, page 1](docs/img/report.png) |
 
-PDFs: [London, real GPS](generated/london/report.pdf) · [London, synthetic GPS](generated/london_synthetic/report.pdf) · [route 11 out](generated/london/lines/11_0.pdf) · [route 282 out](generated/london/lines/282_0.pdf) · [route 282 back](generated/london/lines/282_1.pdf)
+PDFs: [London, real GPS](generated/london/report.pdf) · [London, synthetic GPS](generated/london_synthetic/report.pdf) · [route 11, Fulham to Waterloo](generated/london/lines/11_0.pdf) · [route 282, Ealing to Mount Vernon](generated/london/lines/282_0.pdf) · [route 282, Mount Vernon to Ealing](generated/london/lines/282_1.pdf)
 
 <details>
 <summary>City report, all pages</summary>
@@ -75,7 +75,7 @@ PDFs: [London, real GPS](generated/london/report.pdf) · [London, synthetic GPS]
 </details>
 
 <details>
-<summary>Route 11 outbound, good: 26 of 26 stops</summary>
+<summary>Route 11, Fulham Town Hall to Waterloo Station: good, 26 of 26 stops</summary>
 
 ![page 1](docs/img/pages/route-11-0-1.png)
 ![page 2](docs/img/pages/route-11-0-2.png)
@@ -83,7 +83,7 @@ PDFs: [London, real GPS](generated/london/report.pdf) · [London, synthetic GPS]
 </details>
 
 <details>
-<summary>Route 282 outbound, good: 51 of 54 stops</summary>
+<summary>Route 282, Ealing Hospital to Mount Vernon Hospital: good, 51 of 54 stops</summary>
 
 ![page 1](docs/img/pages/route-282-0-1.png)
 ![page 2](docs/img/pages/route-282-0-2.png)
@@ -91,7 +91,7 @@ PDFs: [London, real GPS](generated/london/report.pdf) · [London, synthetic GPS]
 </details>
 
 <details>
-<summary>Route 282 inbound, partly wrong: 49 of 55 stops</summary>
+<summary>Route 282, Mount Vernon Hospital to Ealing Hospital: partly wrong, 49 of 55 stops</summary>
 
 ![page 1](docs/img/pages/route-282-1-1.png)
 ![page 2](docs/img/pages/route-282-1-2.png)
