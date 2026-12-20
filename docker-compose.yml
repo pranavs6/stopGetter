@@ -1,0 +1,25 @@
+services:
+  osrm-prepare:
+    image: ghcr.io/project-osrm/osrm-backend:v26.4.0
+    volumes:
+      - ./osrm-data:/data
+      - ./osrm/bus.lua:/opt/bus.lua:ro
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >
+        test -f /data/greater-london-latest.osrm.mldgr ||
+        (osrm-extract -p /opt/bus.lua /data/greater-london-latest.osm.pbf &&
+        osrm-partition /data/greater-london-latest.osrm &&
+        osrm-customize /data/greater-london-latest.osrm)
+
+  osrm:
+    image: ghcr.io/project-osrm/osrm-backend:v26.4.0
+    depends_on:
+      osrm-prepare:
+        condition: service_completed_successfully
+    volumes:
+      - ./osrm-data:/data
+    command: ["osrm-routed", "--algorithm", "mld", "--port", "5050", "/data/greater-london-latest.osrm"]
+    ports:
+      - "5050:5050"
+    restart: unless-stopped
