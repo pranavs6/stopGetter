@@ -1,0 +1,36 @@
+cache_dir: tools/.cache/tfl
+output: ingest/london_synthetic
+osrm: http://localhost:5050
+api_base: https://api.tfl.gov.uk
+request_interval_s: 0.5
+n_lines: 18
+max_off_network_m: 100
+candidate_lines: [
+  "25", "114", "8", "183", "11", "282", "14", "293", "19", "358",
+  "22", "405", "24", "427", "38", "465", "73", "493", "88", "216",
+  "139", "81", "148", "300", "159", "140", "453", "E1", "390", "H32",
+  "12", "R1", "15", "U1", "9", "W7", "23", "607", "205", "96"
+]
+sample:
+  seed: 42
+  trips_per_route: 5
+  gps_noise_m: 8.0
+  noisy_trip_noise_m: 20.0
+  sample_interval_s: [10, 30]
+  speed_kmh: [12, 30]
+  stop_dwell_probability: 0.7
+  stop_dwell_s: [15, 60]
+  signal_stops_per_km: 0.8
+  outlier_rate: 0.01
+  mislabelled_trip_probability: 0.3
+  name_noise_probability: 0.5
+  stage_share: 0.35
+  coord_missing_probability: 0.5
+  coord_jitter_probability: 0.35
+  coord_jitter_m: [20, 200]
+  placeholder_probability: 0.05
+  route_drop_probability: 0.03
+  reference_drop_probability: 0.06
+  secondary_source_share: 0.6
+  decoy_share: 0.1
+  decoy_distance_m: [2000, 12000]
