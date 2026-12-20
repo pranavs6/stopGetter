@@ -24,7 +24,8 @@ import { TERMINUS_PAINT, addArrowImage, arrowLayer, maplibregl } from "./maplaye
     if (s.lat === null) return;
     resolved.push(point(s.lat, s.lon, {
       terminus: s.sequence === firstSeq ? "first" : (s.sequence === lastSeq ? "last" : ""),
-      sequence: s.sequence, name: s.name, matched: s.matched_name, status: s.status,
+      sequence: s.sequence, name: s.name, matched: s.matched_name,
+      label: (s.sequence === firstSeq ? "Start: " : "End: ") + (s.station_name || s.matched_name || s.name), status: s.status,
       colour: colours[s.status] || "#505a5f", error: s.along_error_m, correct: s.correct
     }));
     if (s.correct === false && s.truth_lat !== null) {
@@ -66,6 +67,11 @@ import { TERMINUS_PAINT, addArrowImage, arrowLayer, maplibregl } from "./maplaye
     map.addLayer({ id: "truth-stops", type: "circle", source: "truth-stops", paint: { "circle-radius": 6, "circle-color": "rgba(0,0,0,0)", "circle-stroke-color": "#0b0c0c", "circle-stroke-width": 1.5 } });
     map.addLayer({ id: "resolved", type: "circle", source: "resolved", paint: { "circle-radius": 4.5, "circle-color": ["get", "colour"], "circle-stroke-color": "#ffffff", "circle-stroke-width": 1 } });
     map.addLayer({ id: "termini", type: "circle", source: "resolved", filter: ["!=", ["get", "terminus"], ""], paint: TERMINUS_PAINT });
+    map.addLayer({
+      id: "termini-labels", type: "symbol", source: "resolved", filter: ["!=", ["get", "terminus"], ""],
+      layout: { "text-field": ["get", "label"], "text-font": ["Noto Sans Bold"], "text-size": 13, "text-anchor": "left", "text-offset": [0.9, 0], "text-allow-overlap": true, "text-max-width": 30 },
+      paint: { "text-color": "#0b0c0c", "text-halo-color": "#ffffff", "text-halo-width": 2 }
+    });
 
     var popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 8 });
     function describe(p) {

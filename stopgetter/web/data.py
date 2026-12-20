@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import html
 import json
 import math
 import re
@@ -359,6 +360,10 @@ def route_detail(view: CityView, route_id: str, direction: int) -> dict:
     }
 
 
+def stop_label(stop: dict) -> str:
+    return str(stop.get("station_name") or stop.get("matched_name") or stop.get("name") or "")
+
+
 def route_svg(detail: dict, width: float = 640.0, height: float = 360.0, pad: float = 14.0) -> str:
     pts = list(detail["truth_shape"]) + list(detail["generated_shape"])
     pts += [[s["lat"], s["lon"]] for s in detail["stops"] if s["lat"] is not None]
@@ -406,6 +411,16 @@ def route_svg(detail: dict, width: float = 640.0, height: float = 360.0, pad: fl
         out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="5" fill="#ffffff" stroke="#0b0c0c" stroke-width="2.2"/>')
         x, y = xy(placed[-1]["lat"], placed[-1]["lon"])
         out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="5" fill="#0b0c0c" stroke="#ffffff" stroke-width="1.5"/>')
+        ends = [("Start", placed[0])] + ([("End", placed[-1])] if len(placed) > 1 else [])
+        for tag, s in ends:
+            x, y = xy(s["lat"], s["lon"])
+            name = html.escape(stop_label(s))
+            anchor, dx = ("end", -12) if x > width * 0.6 else ("start", 12)
+            dy = 20 if y < 28 else -11
+            out.append(
+                f'<text x="{x + dx:.1f}" y="{y + dy:.1f}" text-anchor="{anchor}" font-family="Arial, sans-serif" font-size="12" '
+                f'fill="#0b0c0c" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke"><tspan font-weight="bold">{tag}:</tspan> {name}</text>'
+            )
     out.append("</svg>")
     return "".join(out)
 
