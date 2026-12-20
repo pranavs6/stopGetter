@@ -23,5 +23,5 @@ generated/london_synthetic/*
 !generated/london_synthetic/report.pdf
 !generated/london/lines/
 generated/london/lines/*
-!generated/london/lines/8_*.pdf
-!generated/london/lines/183_*.pdf
+!generated/london/lines/11_0.pdf
+!generated/london/lines/282_*.pdf
